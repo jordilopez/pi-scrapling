@@ -7,7 +7,7 @@
 //   4. the `files` list covers every path `pi.*` or `bin` references, so
 //      `npm pack` will not silently strip a shipped resource.
 //   5. extensions/*.ts typechecks against the linked Pi host, when a local
-//      `tsc` is on PATH; missing here is a warning, not a failure.
+//      `tsc` is available; compiler failures are validation failures.
 //
 // Exits 1 if any failure, regardless of step 5's outcome.
 import { readFileSync, existsSync } from "node:fs";
@@ -92,7 +92,7 @@ if (existsSync("node_modules/.bin/tsc")) {
 			stdio: ["ignore", "pipe", "pipe"],
 		});
 	} catch (e) {
-		console.warn(`⚠ typecheck did not run cleanly: ${(e.stderr || e.message || "").toString().split("\n")[0]}`);
+		fail(`typecheck failed: ${(e.stderr || e.message || "").toString().split("\n")[0]}`);
 	}
 }
 
