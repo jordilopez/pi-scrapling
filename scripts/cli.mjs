@@ -88,7 +88,7 @@ function resolveSource(args) {
 }
 
 function resolveVenvDir(args) {
-	if (args.venvDir) return args.venvDir;
+	if (args.venvDir) return resolve(args.venvDir);
 	return platform() === "win32"
 		? join(homedir(), "venvs", "scrapling")
 		: join(homedir(), ".venvs", "scrapling");
@@ -163,6 +163,17 @@ function clearVenvConfig() {
 		rmSync(path, { force: true });
 	} catch {
 		/* missing is fine */
+	}
+}
+
+function assertSafeVenvPurge(venvDir) {
+	const target = resolve(venvDir);
+	const home = resolve(homedir());
+	if (target === dirname(target) || target === home) {
+		fail(`Refusing to purge unsafe venv path: ${target}`);
+	}
+	if (!existsSync(join(target, "pyvenv.cfg"))) {
+		fail(`Refusing to purge ${target}: it is not a Python virtual environment.`);
 	}
 }
 
@@ -441,6 +452,7 @@ async function remove(args) {
 	}
 
 	if (args.purgeVenv) {
+		if (existsSync(venvDir)) assertSafeVenvPurge(venvDir);
 		if (!existsSync(venvDir)) {
 			console.log(note(`venv does not exist; nothing to delete`));
 		} else {
