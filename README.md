@@ -11,15 +11,17 @@ Installing this package gives Pi two things:
 
 ## Install
 
-There is one command for everything. The bundled CLI (`pi-scrapling`) handles Python venv creation, pip install, browser install, and the Pi package install in one go.
+**Installing the package with `pi install` alone does not install Scrapling or put `pi-scrapling` on your shell PATH.** Run the bundled setup script separately to create the Python venv, install Scrapling and the browser, and register the Pi package.
 
-### One-liner
+### Setup after `pi install`
+
+Run `pi list` to find the installed `pi-scrapling` package directory. Change into that directory, then run:
 
 ```bash
-node ./scripts/cli.mjs install        # from a checkout
-# or, after `npm install -g pi-scrapling`:
-pi-scrapling install                  # from anywhere
+node ./scripts/cli.mjs install
 ```
+
+For example, a global Git installation may be at `~/.pi/agent/git/github.com/jordilopez/pi-scrapling`; use the path shown by `pi list` for your installation. You can also run the same command from a source checkout.
 
 What it does:
 
@@ -28,13 +30,13 @@ What it does:
 3. downloads the Playwright browser cache (`scrapling install --force`, a few hundred MB)
 4. runs `pi install` against this package so Pi discovers the skill + extension
 
-`update`, `remove`, and `doctor` round out the lifecycle:
+Run `update`, `remove`, and `doctor` from the package directory as well:
 
 ```bash
-pi-scrapling update               # pip upgrade + browser refresh + pi reconcile
-pi-scrapling doctor               # prints status of every component
-pi-scrapling remove               # pi uninstall; venv kept
-pi-scrapling remove --purge-venv  # also delete the venv after prompting
+node ./scripts/cli.mjs update               # pip upgrade + browser refresh + pi reconcile
+node ./scripts/cli.mjs doctor               # prints status of every component
+node ./scripts/cli.mjs remove               # pi uninstall; venv kept
+node ./scripts/cli.mjs remove --purge-venv  # also delete the venv after prompting
 ```
 
 Flags (apply where relevant):
@@ -112,7 +114,7 @@ If you'd rather run Scrapling from Docker, the upstream docs cover [`pyd4vinci/s
 ```bash
 pi list                # pi-scrapling is listed
 pi mcp list            # scrapling: connected, ~16 tools
-pi-scrapling doctor    # one-shot status check across Python, venv, browser, Pi
+node ./scripts/cli.mjs doctor  # run from the package directory
 ```
 
 Start a fresh Pi session — extensions load at startup, so a running session won't see new state. `/reload` works for the extension; fresh start is the reliable check.
